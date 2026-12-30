@@ -276,7 +276,12 @@ func getHandlers(payload *dto.WSPayload) *Handlers {
 
 // ParseData 解析数据
 func ParseData(message []byte, target interface{}) error {
-	data := gjson.Get(string(message), "d")
+	// 官方回调与事件包的 data 字段在不同网关下可能使用 d 或 data 包裹，
+	// 优先读取 d，缺失时回退读取 data。
+	data := gjson.GetBytes(message, "d")
+	if !data.Exists() {
+		data = gjson.GetBytes(message, "data")
+	}
 	return json.Unmarshal([]byte(data.String()), target)
 }
 
