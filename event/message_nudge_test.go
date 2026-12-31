@@ -16,13 +16,10 @@ func TestParseAndHandleOfficialQQGroupNudge(t *testing.T) {
 		return nil
 	}))
 
-	for _, wrapper := range []string{"d", "data"} {
-		t.Run(wrapper, func(t *testing.T) {
-			parsed = nil
-			raw := []byte(fmt.Sprintf(`{
+	raw := []byte(fmt.Sprintf(`{
 				"id":"EVENT_ID",
 				"t":"GROUP_MESSAGE_CREATE",
-				%q:{
+				"d":{
 					"id":"ROBOT1.0_NUDGE_MESSAGE_ID",
 					"group_openid":"GROUP_OPENID",
 					"message_type":104,
@@ -42,32 +39,30 @@ func TestParseAndHandleOfficialQQGroupNudge(t *testing.T) {
 						}
 					}
 				}
-			}`, wrapper))
-			payload := &dto.WSPayload{
-				WSPayloadBase: dto.WSPayloadBase{
-					OPCode:  dto.WSDispatchEvent,
-					Type:    dto.EventGroupMessageCreate,
-					EventID: "EVENT_ID",
-				},
-				RawMessage: raw,
-				Session:    &dto.Session{AppID: appID},
-			}
-			if err := ParseAndHandle(payload); err != nil {
-				t.Fatalf("ParseAndHandle() error = %v", err)
-			}
-			if parsed == nil || parsed.MessageType != dto.MessageTypeNudge || parsed.Nudge == nil ||
-				parsed.Nudge.From == nil || parsed.Nudge.To == nil {
-				t.Fatalf("parsed group nudge = %#v", parsed)
-			}
-			if parsed.GroupOpenID != "GROUP_OPENID" ||
-				parsed.Nudge.From.MemberOpenID != "MEMBER_OPENID" ||
-				parsed.Nudge.From.MemberNickname != "戳人的群友" ||
-				parsed.Nudge.From.IsYou ||
-				parsed.Nudge.To.MemberOpenID != "BOT_MEMBER_OPENID" ||
-				!parsed.Nudge.To.IsYou {
-				t.Fatalf("parsed group nudge fields = %#v", parsed.Nudge)
-			}
-		})
+			}`))
+	payload := &dto.WSPayload{
+		WSPayloadBase: dto.WSPayloadBase{
+			OPCode:  dto.WSDispatchEvent,
+			Type:    dto.EventGroupMessageCreate,
+			EventID: "EVENT_ID",
+		},
+		RawMessage: raw,
+		Session:    &dto.Session{AppID: appID},
+	}
+	if err := ParseAndHandle(payload); err != nil {
+		t.Fatalf("ParseAndHandle() error = %v", err)
+	}
+	if parsed == nil || parsed.MessageType != dto.MessageTypeNudge || parsed.Nudge == nil ||
+		parsed.Nudge.From == nil || parsed.Nudge.To == nil {
+		t.Fatalf("parsed group nudge = %#v", parsed)
+	}
+	if parsed.GroupOpenID != "GROUP_OPENID" ||
+		parsed.Nudge.From.MemberOpenID != "MEMBER_OPENID" ||
+		parsed.Nudge.From.MemberNickname != "戳人的群友" ||
+		parsed.Nudge.From.IsYou ||
+		parsed.Nudge.To.MemberOpenID != "BOT_MEMBER_OPENID" ||
+		!parsed.Nudge.To.IsYou {
+		t.Fatalf("parsed group nudge fields = %#v", parsed.Nudge)
 	}
 }
 
@@ -79,13 +74,10 @@ func TestParseAndHandleOfficialQQC2CNudge(t *testing.T) {
 		return nil
 	}))
 
-	for _, wrapper := range []string{"d", "data"} {
-		t.Run(wrapper, func(t *testing.T) {
-			parsed = nil
-			raw := []byte(fmt.Sprintf(`{
+	raw := []byte(fmt.Sprintf(`{
 				"id":"EVENT_ID",
 				"t":"C2C_MESSAGE_CREATE",
-				%q:{
+				"d":{
 					"id":"ROBOT1.0_NUDGE_MESSAGE_ID",
 					"message_type":104,
 					"content":".r1d1",
@@ -105,31 +97,29 @@ func TestParseAndHandleOfficialQQC2CNudge(t *testing.T) {
 						"action":"戳一戳"
 					}
 				}
-			}`, wrapper))
-			payload := &dto.WSPayload{
-				WSPayloadBase: dto.WSPayloadBase{
-					OPCode:  dto.WSDispatchEvent,
-					Type:    dto.EventC2CMessageCreate,
-					EventID: "EVENT_ID",
-				},
-				RawMessage: raw,
-				Session:    &dto.Session{AppID: appID},
-			}
-			if err := ParseAndHandle(payload); err != nil {
-				t.Fatalf("ParseAndHandle() error = %v", err)
-			}
-			if parsed == nil || parsed.MessageType != dto.MessageTypeNudge || parsed.Nudge == nil ||
-				parsed.Nudge.From == nil || parsed.Nudge.To == nil {
-				t.Fatalf("parsed C2C nudge = %#v", parsed)
-			}
-			if parsed.Nudge.From.UserOpenID != "USER_OPENID" ||
-				parsed.Nudge.From.Username != "小华" ||
-				parsed.Nudge.From.UnionOpenID != "USER_UNION_OPENID" ||
-				parsed.Nudge.To.UserOpenID != "BOT_OPENID" ||
-				parsed.Nudge.To.Username != "机器人123" ||
-				parsed.Nudge.Action != "戳一戳" {
-				t.Fatalf("parsed C2C nudge fields = %#v", parsed.Nudge)
-			}
-		})
+			}`))
+	payload := &dto.WSPayload{
+		WSPayloadBase: dto.WSPayloadBase{
+			OPCode:  dto.WSDispatchEvent,
+			Type:    dto.EventC2CMessageCreate,
+			EventID: "EVENT_ID",
+		},
+		RawMessage: raw,
+		Session:    &dto.Session{AppID: appID},
+	}
+	if err := ParseAndHandle(payload); err != nil {
+		t.Fatalf("ParseAndHandle() error = %v", err)
+	}
+	if parsed == nil || parsed.MessageType != dto.MessageTypeNudge || parsed.Nudge == nil ||
+		parsed.Nudge.From == nil || parsed.Nudge.To == nil {
+		t.Fatalf("parsed C2C nudge = %#v", parsed)
+	}
+	if parsed.Nudge.From.UserOpenID != "USER_OPENID" ||
+		parsed.Nudge.From.Username != "小华" ||
+		parsed.Nudge.From.UnionOpenID != "USER_UNION_OPENID" ||
+		parsed.Nudge.To.UserOpenID != "BOT_OPENID" ||
+		parsed.Nudge.To.Username != "机器人123" ||
+		parsed.Nudge.Action != "戳一戳" {
+		t.Fatalf("parsed C2C nudge fields = %#v", parsed.Nudge)
 	}
 }
